@@ -16,10 +16,34 @@ namespace AutopilotMod
         void Awake() { Page.Setup(); Destroy(gameObject); }
     }
 
+    /// <summary>
+    /// The parts' pictures in the hangar's list show them from the front. The game looks at a part from the side these have their backs on, and turning the parts themselves
+    /// would turn them on every craft already built with them, so only the pictures are turned (0.1.1).
+    /// </summary>
+    [KSPAddon(KSPAddon.Startup.MainMenu, false)]
+    public sealed class AutopilotIcons : MonoBehaviour
+    {
+        const string Turned = "AutopilotTurned";
+
+        void Start()
+        {
+            Quaternion round = Quaternion.Euler(0f, 180f, 0f);
+            foreach (string name in new[] { "autopilotBox", "autopilotRing1", "autopilotRing2", "autopilotRing3" })
+            {
+                AvailablePart part = PartLoader.getPartInfoByName(name);
+                Transform icon = part == null || part.iconPrefab == null ? null : part.iconPrefab.transform;
+                if (icon == null || icon.Find(Turned) != null) continue;        // (made anew when the game reads its parts again)
+                foreach (Transform t in icon) { t.localPosition = round * t.localPosition; t.localRotation = round * t.localRotation; }
+                new GameObject(Turned).transform.SetParent(icon, false);
+            }
+            Destroy(gameObject);
+        }
+    }
+
     /// <summary>The mod's page in Keystone's window.</summary>
     static class Page
     {
-        public const string Version = "0.1.0";
+        public const string Version = "0.1.1";
         static Mod mod;
         static Toggle warp, quick;
         public static Hotkey Window, Halt;
