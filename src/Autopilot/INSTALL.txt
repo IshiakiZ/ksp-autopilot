@@ -1,0 +1,23 @@
+Autopilot @VERSION@
+for Kerbal Space Program 1.12.x
+
+A part that flies your craft for you. You pick where you want to go, and it'll fly there on its own.
+
+INSTALL
+  1. Get Keystone 0.16.0 or later, which it needs: https://github.com/IshiakiZ/ksp-keystone/releases/latest
+  2. Copy the Autopilot folder into your KSP's GameData folder, next to Keystone.
+  If you want to remove it, just delete that folder.
+
+USE
+  1. In the hangar, add an Autopilot or an Autopilot Ring to your craft (they're under Pods).
+  2. Click its button on the toolbar, or right-click the part and press "Plan a trip".
+  3. Pick where to go and press "Add to trip".
+  4. Press "Go".
+
+I can only test it on one PC (Windows 11 with an RTX 4080 Super), so if something goes wrong on
+yours, tell me what you flew and where it went.
+
+If you want to send feedback, press Feedback on the mod's page in Keystone or open an issue on
+the page below.
+
+More: https://github.com/IshiakiZ/ksp-autopilot
