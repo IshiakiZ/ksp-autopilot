@@ -2,7 +2,7 @@
 
 A part that flies your craft for you. You pick a planet, a moon, an orbit, another craft or a spot on the ground, and it'll fly there on its own.
 
-**Download:** [0.1.0 (pre-release)](https://github.com/IshiakiZ/ksp-autopilot/releases/latest) (needs [Keystone 0.16](https://github.com/IshiakiZ/ksp-keystone/releases/latest))
+**Download:** [0.1.0 (pre-release)](https://github.com/IshiakiZ/ksp-autopilot/releases/latest) · [SpaceDock](https://spacedock.info/mod/5076/Autopilot) (needs [Keystone 0.16](https://github.com/IshiakiZ/ksp-keystone/releases/latest))
 
 ![The planner in the hangar: a trip to Duna](src/Autopilot/img/planner.jpg)
 
