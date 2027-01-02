@@ -132,6 +132,30 @@ namespace AutopilotMod
 
         static Guid rangeOf; static double rangeAt, range;
 
+        /// <summary>
+        /// (0.1.2) Flat ground beside the space center: 3.6 km west of it, clear of its buildings, and where that is water or a slope, the first good place going round it.
+        /// (In meters. In degrees, as until 0.1.1, it was 38 km away on a world as large as the Earth.)
+        /// </summary>
+        static void Beside(World h, out double la, out double lo)
+        {
+            Pad(out double a, out double o); la = a; lo = o; double best = double.MaxValue;
+            for (int n = 0; n < 24 && best > 4; n++)
+            {
+                AutopilotMod.Strip.Go(h.Radius, a, o, 277.9 + 30 * ((n % 12 + 1) / 2) * ((n & 1) == 0 ? 1 : -1), 3594 + 1800 * (n / 12), out double y, out double x);
+                double bad = SkyNow.SlopeAt(h, y, x) + (h.Sea && SkyNow.GroundAt(h, y, x) < 2 ? 90 : 0) + 0.1 * n; if (bad < best) { best = bad; la = y; lo = World.Wrap(x); }
+            }
+        }
+
+#if DEV
+        /// <summary>(Development build) Where that is now, how far from the pad, and where it was until 0.1.1.</summary>
+        public static string BesideNow()
+        {
+            World h = SkyNow.Of(FlightGlobals.GetHomeBody()); if (h == null) return "no home yet"; Pad(out double a, out double o); Beside(h, out double la, out double lo);
+            double far(double y, double x) { double f = Math.PI / 180, d = Math.Sin((y - a) * f / 2), e = Math.Sin((x - o) * f / 2); return 2 * h.Radius * Math.Asin(Math.Sqrt(d * d + Math.Cos(a * f) * Math.Cos(y * f) * e * e)); }
+            return h.Name + ", radius " + h.Radius.ToString("F0") + " m: " + la.ToString("F4") + ", " + lo.ToString("F4") + ", " + far(la, lo).ToString("F0") + " m from the pad, slope " + SkyNow.SlopeAt(h, la, lo).ToString("F1") + ", ground " + SkyNow.GroundAt(h, la, lo).ToString("F0") + " m; until 0.1.1 " + far(a + 0.047, o - 0.34).ToString("F0") + " m from it";
+        }
+#endif
+
         static void Pad(out double la, out double lo) { la = -0.0972; lo = -74.5577; try { if (SpaceCenter.Instance != null) { la = SpaceCenter.Instance.Latitude; lo = SpaceCenter.Instance.Longitude; } } catch (Exception) { } }
 
         static void Look()
@@ -164,7 +188,7 @@ namespace AutopilotMod
         static void Sites()
         {
             if (sitesOf == chosen) return; sitesOf = chosen; sites.Clear(); grid = null; CelestialBody b = SkyNow.Body(chosen); if (b == null || !chosen.Ground) return;
-            if (chosen == SkyNow.Of(FlightGlobals.GetHomeBody())) { Pad(out double la, out double lo); sites.Add(new Site { Name = "Space Center", Lat = la + 0.047, Lon = lo - 0.34 }); }
+            if (chosen == SkyNow.Of(FlightGlobals.GetHomeBody())) { Beside(chosen, out double la, out double lo); sites.Add(new Site { Name = "Space Center", Lat = la, Lon = lo }); }
             try
             {
                 if (PSystemSetup.Instance != null && PSystemSetup.Instance.LaunchSites != null)
@@ -439,7 +463,7 @@ namespace AutopilotMod
         static bool Homes() { List<Stop> all = box.Trip.Stops; return box.Trip.Now != null && all[all.Count - 1].Want == Want.Land && all[all.Count - 1].World == SkyNow.Of(FlightGlobals.GetHomeBody())?.Name; }
         static void GoHome()
         {
-            World h = SkyNow.Of(FlightGlobals.GetHomeBody()); if (h == null) return; Pad(out double la, out double lo); la += 0.047; lo -= 0.34; SkyNow.Flat(h, ref la, ref lo, 400);
+            World h = SkyNow.Of(FlightGlobals.GetHomeBody()); if (h == null) return; Beside(h, out double la, out double lo); SkyNow.Flat(h, ref la, ref lo, 400);
             Put(new Stop { Want = Want.Land, World = h.Name, Spot = true, Lat = la, Lon = lo, Place = "Space Center" });
         }
 

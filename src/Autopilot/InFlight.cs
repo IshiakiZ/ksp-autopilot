@@ -43,7 +43,7 @@ namespace AutopilotMod
     /// <summary>The mod's page in Keystone's window.</summary>
     static class Page
     {
-        public const string Version = "0.1.1";
+        public const string Version = "0.1.2";
         static Mod mod;
         static Toggle warp, quick;
         public static Hotkey Window, Halt;
